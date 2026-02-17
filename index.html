@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Citas 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose: #e8b4b8;
+    --rose-deep: #c97b84;
+    --blush: #fdf0f1;
+    --cream: #fdf8f5;
+    --mauve: #9e6b72;
+    --gold: #c9a96e;
+    --text: #3d2b2e;
+    --soft: #f5dde0;
+    --mint: #b8d8c8;
+    --sky: #b8cfe8;
+    --lavender: #c8b8e8;
+    --peach: #e8c8b8;
+  }
+
+  body {
+    background: var(--cream);
+    font-family: 'Lato', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 15% 25%, rgba(232,180,184,0.2) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 75%, rgba(201,123,132,0.14) 0%, transparent 55%),
+      radial-gradient(ellipse at 70% 10%, rgba(201,169,110,0.1) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 48px 20px 24px;
+    animation: fadeDown 0.8s ease forwards;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .header-hearts { font-size: 18px; letter-spacing: 8px; margin-bottom: 14px; color: var(--rose-deep); }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 44px);
+    color: var(--mauve);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    font-size: 13px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 300;
+  }
+
+  .header-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 16px auto 0;
+  }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 24px 20px 8px;
+    animation: fadeUp 0.7s 0.2s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .filter-btn {
+    padding: 8px 20px;
+    border: 1.5px solid var(--rose);
+    background: transparent;
+    color: var(--mauve);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.25s ease;
+    border-radius: 30px;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--rose-deep);
+    border-color: var(--rose-deep);
+    color: white;
+  }
+
+  /* GENERATE BUTTON */
+  .generate-area {
+    text-align: center;
+    padding: 28px 20px;
+    animation: fadeUp 0.7s 0.3s ease forwards;
+    opacity: 0;
+  }
+
+  .generate-btn {
+    padding: 18px 52px;
+    background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+    color: white;
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-style: italic;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(158,107,114,0.25);
+  }
+
+  .generate-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .generate-btn:hover::before { opacity: 1; }
+  .generate-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(158,107,114,0.35); }
+  .generate-btn:active { transform: translateY(0); }
+
+  .generate-btn.spinning { animation: spin 0.5s ease; }
+  @keyframes spin {
+    0% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(0.9) rotate(4deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* RESULT CARD */
+  .result-area {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 20px 60px;
+  }
+
+  .result-card {
+    max-width: 580px;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(30px) scale(0.97);
+    transition: all 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .result-card.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+
+  .card-outer {
+    border: 1.5px solid var(--rose);
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Color band top */
+  .card-band {
+    height: 6px;
+    width: 100%;
+    background: linear-gradient(to right, var(--rose), var(--rose-deep), var(--mauve));
+    transition: background 0.5s ease;
+  }
+
+  .card-body { padding: 36px 36px 28px; }
+
+  .card-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--rose);
+    padding: 5px 14px;
+    margin-bottom: 22px;
+  }
+
+  .card-icon-big {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 16px;
+    line-height: 1;
+    animation: iconPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes iconPop {
+    from { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 32px);
+    color: var(--mauve);
+    font-weight: 600;
+    margin-bottom: 14px;
+    line-height: 1.25;
+  }
+
+  .card-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #7a5a5e;
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+
+  .card-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--soft);
+    border: 1px solid var(--soft);
+    margin-bottom: 28px;
+  }
+
+  .detail-item {
+    background: white;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .detail-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--rose-deep);
+    margin-bottom: 4px;
+  }
+
+  .detail-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: var(--mauve);
+  }
+
+  /* Tips section */
+  .card-tips {
+    background: var(--blush);
+    padding: 16px 20px;
+    border-left: 3px solid var(--rose-deep);
+    margin-bottom: 24px;
+  }
+
+  .tips-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--rose-deep);
+    margin-bottom: 8px;
+  }
+
+  .tips-text {
+    font-size: 13px;
+    color: var(--mauve);
+    font-style: italic;
+    line-height: 1.6;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-save {
+    padding: 11px 24px;
+    background: transparent;
+    border: 1.5px solid var(--rose-deep);
+    color: var(--rose-deep);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.25s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-save:hover { background: var(--rose-deep); color: white; }
+  .btn-save.saved { background: var(--soft); color: var(--mauve); border-color: var(--rose); }
+
+  .btn-share {
+    padding: 11px 24px;
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.25s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-share:hover { background: var(--gold); color: white; }
+
+  /* SAVED SECTION */
+  .saved-section {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+    display: none;
+  }
+
+  .saved-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rose);
+  }
+
+  .saved-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--mauve);
+  }
+
+  .clear-btn {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--rose-deep);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .clear-btn:hover { opacity: 1; }
+
+  .saved-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .saved-item {
+    border: 1.5px solid var(--rose);
+    background: white;
+    padding: 20px;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .saved-item:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(158,107,114,0.15); }
+
+  .saved-item-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+
+  .saved-item-cat {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .saved-item-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--mauve);
+    line-height: 1.3;
+  }
+
+  .saved-remove {
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 16px;
+    color: var(--rose);
+    background: none;
+    border: none;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .saved-remove:hover { opacity: 1; }
+
+  /* FLOATING HEARTS */
+  .float-heart {
+    position: fixed;
+    font-size: 20px;
+    pointer-events: none;
+    animation: floatHeart 2.2s ease forwards;
+    z-index: 200;
+  }
+
+  @keyframes floatHeart {
+    0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(-140px) scale(1.5) rotate(20deg); }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--mauve);
+    color: white;
+    padding: 12px 28px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    transition: transform 0.4s cubic-bezier(0.34,1.4,0.64,1);
+    z-index: 300;
+    white-space: nowrap;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* EMPTY state */
+  .empty-saved {
+    text-align: center;
+    padding: 30px;
+    color: var(--rose-deep);
+    font-size: 13px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    grid-column: 1 / -1;
+  }
+
+  /* COUNTER */
+  .counter-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(to right, var(--rose), var(--rose-deep), var(--mauve));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s ease;
+    z-index: 50;
+  }
+
+  @media(max-width: 520px) {
+    .card-body { padding: 24px 20px 20px; }
+    .card-details { grid-template-columns: repeat(3, 1fr); }
+    .card-actions { flex-direction: column; }
+    .btn-save, .btn-share { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<!-- Música de fondo romántica -->
+<audio id="bgMusic" autoplay loop style="display: none;">
+  <source src="The Weeknd - Die For You Sub Espaol.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Control de volumen para la música -->
+<div style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; background: rgba(232,180,184,0.9); padding: 10px 15px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 10px;">
+  <button id="musicToggle" onclick="toggleMusic()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--mauve);">🎵</button>
+  <input type="range" id="volumeSlider" min="0" max="100" value="30" style="width: 80px; cursor: pointer;" onchange="changeVolume(this.value)">
+</div>
+
+<div class="page">
+  <div class="counter-bar" id="counterBar"></div>
+
+  <header>
+    <div class="header-hearts">♡ ♡ ♡</div>
+    <h1>Generador de<br>Citas Ideales</h1>
+    <p>Para tu y para mua💕</p>
+    <div class="header-divider"></div>
+  </header>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter(this, 'all')">✨ Todas</button>
+    <button class="filter-btn" data-filter="casa" onclick="setFilter(this, 'casa')">🏠 En casa</button>
+    <button class="filter-btn" data-filter="salida" onclick="setFilter(this, 'salida')">🌹 Romántica</button>
+    <button class="filter-btn" data-filter="aventura" onclick="setFilter(this, 'aventura')">🌄 Aventura</button>
+    <button class="filter-btn" data-filter="creativa" onclick="setFilter(this, 'creativa')">🎨 Creativa</button>
+  </div>
+
+  <!-- GENERATE BUTTON -->
+  <div class="generate-area">
+    <button class="generate-btn" id="generateBtn" onclick="generate()">
+      ✦ Generar nuestra cita ✦
+    </button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-area">
+    <div class="result-card" id="resultCard">
+      <div class="card-outer">
+        <div class="card-band" id="cardBand"></div>
+        <div class="card-body">
+          <div class="card-tag" id="cardTag"></div>
+          <span class="card-icon-big" id="cardIcon"></span>
+          <h2 class="card-title" id="cardTitle"></h2>
+          <p class="card-desc" id="cardDesc"></p>
+          <div class="card-details">
+            <div class="detail-item">
+              <div class="detail-label">Duración</div>
+              <div class="detail-value" id="cardDuration"></div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Costo aprox.</div>
+              <div class="detail-value" id="cardCost"></div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Momento ideal</div>
+              <div class="detail-value" id="cardMoment"></div>
+            </div>
+          </div>
+          <div class="card-tips">
+            <div class="tips-label">💡 Tip especial</div>
+            <div class="tips-text" id="cardTip"></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-save" id="saveBtn" onclick="saveCurrent()">♡ Guardar cita</button>
+            <button class="btn-share" onclick="copyToClipboard()">⬡ Copiar idea</button>
+            <button class="btn-save" onclick="generate()" style="margin-left: auto; border-color: var(--gold); color: var(--gold);">↻ Otra idea</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED SECTION -->
+  <div class="saved-section" id="savedSection">
+    <div class="saved-header">
+      <h3>💕 Citas guardadas</h3>
+      <button class="clear-btn" onclick="clearSaved()">Limpiar todo</button>
+    </div>
+    <div class="saved-grid" id="savedGrid"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const dates = [
+  // EN CASA
+  {
+    cat: 'casa', icon: '🎬', tag: '🏠 En casa',
+    title: 'Noche de cine con temática',
+    desc: 'Elijan juntos una saga o director favorito y hagan una maratón con palomitas caseras, snacks temáticos y las mejores cobijas del mundo.',
+    duration: '3–5 horas', cost: 'Muy bajo', moment: 'Noche',
+    tip: 'Turnen el control: una película la eliges tú, la siguiente ella. Sin negociaciones.',
+    band: 'linear-gradient(to right, #b8cfe8, #c8b8e8, #e8b4b8)'
+  },
+  {
+    cat: 'casa', icon: '👨‍🍳', tag: '🏠 En casa',
+    title: 'Reto de cocina a ciegas',
+    desc: 'Cada uno escoge 3 ingredientes sorpresa sin que el otro vea, y juntos inventan un platillo con lo que tienen. El resultado vale por la experiencia.',
+    duration: '2–3 horas', cost: 'Bajo', moment: 'Tarde–Noche',
+    tip: 'Pongan música y un delantal chistoso. El caos culinario es parte del encanto.',
+    band: 'linear-gradient(to right, #e8c8b8, #e8b4b8, #c97b84)'
+  },
+  {
+    cat: 'casa', icon: '🎲', tag: '🏠 En casa',
+    title: 'Noche de juegos con apuestas',
+    desc: 'Saquen los juegos de mesa, cartas o videojuegos y añadan apuestas románticas: el que pierde da un masaje, prepara el desayuno, etc.',
+    duration: '2–4 horas', cost: 'Gratis', moment: 'Noche',
+    tip: 'Hagan una lista de "premios" antes de empezar para que sea más emocionante.',
+    band: 'linear-gradient(to right, #c8b8e8, #e8b4b8, #b8d8c8)'
+  },
+  {
+    cat: 'casa', icon: '🌟', tag: '🏠 En casa',
+    title: 'Spa en casa para los dos',
+    desc: 'Preparen la tina o una palangana con sales, pongan velas, música relajante y hagan turnos de masajes y cuidado de piel. Una noche de bienestar total.',
+    duration: '2–3 horas', cost: 'Bajo', moment: 'Noche',
+    tip: 'Consigan una mascarilla para cada uno y un aceite de masaje. El ambiente lo es todo.',
+    band: 'linear-gradient(to right, #e8b4b8, #f5dde0, #c9a96e)'
+  },
+  {
+    cat: 'casa', icon: '📸', tag: '🏠 En casa',
+    title: 'Sesión de fotos en casa',
+    desc: 'Usen la cámara del celular, improvisen fondos con sábanas y luces de navidad, y hagan una mini sesión fotográfica juntos. Capturen momentos tontos y bonitos.',
+    duration: '1–2 horas', cost: 'Gratis', moment: 'Cualquier hora',
+    tip: 'Luego escojan juntos su foto favorita y ponla de fondo de pantalla.',
+    band: 'linear-gradient(to right, #b8d8c8, #b8cfe8, #e8b4b8)'
+  },
+  {
+    cat: 'casa', icon: '🎵', tag: '🏠 En casa',
+    title: 'Concierto privado en casa',
+    desc: 'Cada uno prepara una playlist de 5 canciones que los representen o que les gusten, y las ponen en orden mientras comparten qué significa cada una.',
+    duration: '1–2 horas', cost: 'Gratis', moment: 'Noche',
+    tip: 'Bailar en la sala aunque sea sin saber cómo es completamente obligatorio.',
+    band: 'linear-gradient(to right, #c9a96e, #e8b4b8, #9e6b72)'
+  },
+
+  // SALIDA ROMÁNTICA
+  {
+    cat: 'salida', icon: '🕯️', tag: '🌹 Romántica',
+    title: 'Cena en restaurante nuevo',
+    desc: 'Elijan un restaurante que ninguno de los dos haya visitado. Pidan algo que no conozcan del menú y aventúrense juntos en sabores nuevos.',
+    duration: '2–3 horas', cost: 'Medio', moment: 'Noche',
+    tip: 'Dejen los celulares en el bolso los primeros 30 minutos. Solo ustedes dos.',
+    band: 'linear-gradient(to right, #9e6b72, #c97b84, #c9a96e)'
+  },
+  {
+    cat: 'salida', icon: '🌇', tag: '🌹 Romántica',
+    title: 'Paseo al atardecer',
+    desc: 'Salgan a caminar sin destino fijo durante la hora dorada. Un parque, el malecón, una calle bonita. Lo importante es estar juntos mientras el cielo cambia de color.',
+    duration: '1–2 horas', cost: 'Gratis', moment: 'Atardecer',
+    tip: 'Lleven algo de tomar: café, jugos o lo que quieran. Y no olviden tomarse una foto.',
+    band: 'linear-gradient(to right, #e8c8b8, #c9a96e, #c97b84)'
+  },
+  {
+    cat: 'salida', icon: '☕', tag: '🌹 Romántica',
+    title: 'Café hopping romántico',
+    desc: 'Visiten 2 o 3 cafés diferentes en la misma tarde. En cada uno pidan algo distinto y elijan cuál fue su favorito. Un tour delicioso y acogedor.',
+    duration: '3–4 horas', cost: 'Bajo–Medio', moment: 'Tarde',
+    tip: 'Lleven una libretita y escriban una palabra que describa cada café. Al final comparen.',
+    band: 'linear-gradient(to right, #e8c8b8, #c8b8e8, #e8b4b8)'
+  },
+  {
+    cat: 'salida', icon: '🎡', tag: '🌹 Romántica',
+    title: 'Tarde en el parque de diversiones',
+    desc: 'Vayan a una feria, parque de diversiones o mercado al aire libre. Júntense de la mano, coman algo rico y diviértanse como niños.',
+    duration: '3–5 horas', cost: 'Medio', moment: 'Tarde',
+    tip: 'Gánenle uno al otro un peluche aunque sea el más pequeño del puesto.',
+    band: 'linear-gradient(to right, #b8d8c8, #b8cfe8, #c8b8e8)'
+  },
+  {
+    cat: 'salida', icon: '🌃', tag: '🌹 Romántica',
+    title: 'Noche de rooftop o mirador',
+    desc: 'Busquen un rooftop, terraza o mirador con vista bonita de la ciudad. Lleven algo de tomar y simplemente contemplen juntos las luces de la noche.',
+    duration: '1–3 horas', cost: 'Bajo', moment: 'Noche',
+    tip: 'Vayan cuando el cielo esté despejado y lleven una cobija si hace fresco.',
+    band: 'linear-gradient(to right, #3d2b2e, #9e6b72, #c9a96e)'
+  },
+
+  // AVENTURA
+  {
+    cat: 'aventura', icon: '🏞️', tag: '🌄 Aventura',
+    title: 'Día de senderismo juntos',
+    desc: 'Elijan una ruta de nivel fácil o medio, empaquen snacks, agua y protector solar. La naturaleza siempre tiene algo bonito que mostrarles.',
+    duration: '4–6 horas', cost: 'Muy bajo', moment: 'Mañana',
+    tip: 'Paren a mitad del camino a descansar y simplemente sentarse a escuchar el silencio.',
+    band: 'linear-gradient(to right, #b8d8c8, #c9a96e, #e8b4b8)'
+  },
+  {
+    cat: 'aventura', icon: '🚴', tag: '🌄 Aventura',
+    title: 'Ruta en bicicleta por la ciudad',
+    desc: 'Rentan o sacan las bicis y trazan una ruta por zonas de la ciudad que no conocen bien. Paren donde quieran, exploren libremente.',
+    duration: '2–4 horas', cost: 'Bajo', moment: 'Mañana–Tarde',
+    tip: 'Elijan un destino "meta" como meta: una heladería, un parque o una colonia linda.',
+    band: 'linear-gradient(to right, #b8cfe8, #b8d8c8, #c9a96e)'
+  },
+  {
+    cat: 'aventura', icon: '🏖️', tag: '🌄 Aventura',
+    title: 'Escapada de día a la naturaleza',
+    desc: 'Busquen un lago, cascada, playa o bosque cercano. Llevan lunch, música desde el celular y pasan el día desconectados del mundo juntos.',
+    duration: 'Todo el día', cost: 'Bajo–Medio', moment: 'Mañana',
+    tip: 'Dejen el itinerario suelto: sin horarios, sin apuros. Solo fluir juntos.',
+    band: 'linear-gradient(to right, #b8d8c8, #b8cfe8, #9e6b72)'
+  },
+  {
+    cat: 'aventura', icon: '⛺', tag: '🌄 Aventura',
+    title: 'Acampar bajo las estrellas',
+    desc: 'Busquen un sitio de camping cercano o incluso improvisen en el jardín. Fogata, malvaviscos y la conversación más bonita del año mirando el cielo.',
+    duration: 'Una noche', cost: 'Bajo–Medio', moment: 'Noche',
+    tip: 'Aprendan juntos a identificar 3 constelaciones antes de ir. Háganlo el juego de esa noche.',
+    band: 'linear-gradient(to right, #2b3d5e, #4a6b9e, #c9a96e)'
+  },
+  {
+    cat: 'aventura', icon: '🎣', tag: '🌄 Aventura',
+    title: 'Actividad nueva para los dos',
+    desc: 'Elijan algo que ninguno haya hecho: kayak, escalada, yoga al aire libre, patinaje. El objetivo no es ser bueno, sino reírse juntos aprendiendo.',
+    duration: '2–3 horas', cost: 'Medio', moment: 'Mañana–Tarde',
+    tip: 'La regla de oro: quien se caiga primero paga los helados del camino de regreso.',
+    band: 'linear-gradient(to right, #e8c8b8, #b8d8c8, #c97b84)'
+  },
+
+  // CREATIVA
+  {
+    cat: 'creativa', icon: '🎨', tag: '🎨 Creativa',
+    title: 'Clase de pintura juntos',
+    desc: 'Busquen un taller de pintura o hagan uno en casa con materiales básicos. Elijan un tema y pinten su versión. Sin juicios, solo creatividad y risas.',
+    duration: '2–3 horas', cost: 'Bajo–Medio', moment: 'Tarde',
+    tip: 'Al final intercambien sus pinturas. Cada uno tiene la versión del otro como recuerdo.',
+    band: 'linear-gradient(to right, #c8b8e8, #e8c8b8, #b8d8c8)'
+  },
+  {
+    cat: 'creativa', icon: '📖', tag: '🎨 Creativa',
+    title: 'Tarde en librería o museo',
+    desc: 'Visiten una librería de viejo o un museo. Cada uno elige un libro o postal para el otro y explican por qué lo eligieron. Cultura con amor.',
+    duration: '2–4 horas', cost: 'Muy bajo', moment: 'Tarde',
+    tip: 'Si es librería, cada uno tiene un presupuesto fijo. Elijan el libro más raro que encuentren.',
+    band: 'linear-gradient(to right, #c9a96e, #9e6b72, #c8b8e8)'
+  },
+  {
+    cat: 'creativa', icon: '🌱', tag: '🎨 Creativa',
+    title: 'Plantar algo juntos',
+    desc: 'Compren una planta pequeña o semillas y siémbrenla juntos. Denle un nombre ridículo. Verla crecer se convierte en un recordatorio de su historia.',
+    duration: '1–2 horas', cost: 'Muy bajo', moment: 'Mañana',
+    tip: 'Tomen una foto el día que la planten y otra cada mes. Verán crecer las dos cosas: la planta y su amor.',
+    band: 'linear-gradient(to right, #b8d8c8, #c9a96e, #e8b4b8)'
+  },
+  {
+    cat: 'creativa', icon: '✍️', tag: '🎨 Creativa',
+    title: 'Escribir cartas el uno al otro',
+    desc: 'Siéntense en el mismo lugar pero cada uno escribe una carta al otro. Hablen de sus momentos favoritos juntos, de lo que sienten, de lo que sueñan.',
+    duration: '1–2 horas', cost: 'Gratis', moment: 'Cualquier hora',
+    tip: 'Guarden las cartas en un sobre sellado y ábranse una en su próximo aniversario.',
+    band: 'linear-gradient(to right, #e8b4b8, #f5dde0, #c8b8e8)'
+  },
+  {
+    cat: 'creativa', icon: '🍫', tag: '🎨 Creativa',
+    title: 'Taller de repostería casera',
+    desc: 'Elijan una receta de algo dulce que ninguno haya intentado: macarons, brownies, trufas. La cocina se convierte en su propio espacio creativo.',
+    duration: '2–3 horas', cost: 'Bajo', moment: 'Tarde',
+    tip: 'Quien ensucia más la cocina limpia. Pero el que lame la cuchara de primero tampoco se salva.',
+    band: 'linear-gradient(to right, #e8c8b8, #c97b84, #c9a96e)'
+  },
+  {
+    cat: 'creativa', icon: '🗺️', tag: '🎨 Creativa',
+    title: 'Explorar sin rumbo fijo',
+    desc: 'Tomen transporte o caminen y vayan donde los lleve el azar: el siguiente autobús, la próxima calle a la derecha. Descubran lugares nuevos sin plan.',
+    duration: '2–4 horas', cost: 'Muy bajo', moment: 'Tarde',
+    tip: 'Lleven algo de dinero en efectivo para lo que aparezca: un antojo, una entrada, una sorpresa.',
+    band: 'linear-gradient(to right, #b8cfe8, #b8d8c8, #e8b4b8)'
+  }
+];
+
+let currentFilter = 'all';
+let currentDate = null;
+let savedDates = JSON.parse(localStorage.getItem('savedDates') || '[]');
+let generateCount = 0;
+
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = filter;
+}
+
+function getFilteredDates() {
+  if (currentFilter === 'all') return dates;
+  return dates.filter(d => d.cat === currentFilter);
+}
+
+function generate() {
+  const pool = getFilteredDates();
+  if (!pool.length) return;
+
+  // Avoid repeating same date
+  let pick;
+  do {
+    pick = pool[Math.floor(Math.random() * pool.length)];
+  } while (pool.length > 1 && pick === currentDate);
+
+  currentDate = pick;
+  generateCount++;
+
+  // Animate button
+  const btn = document.getElementById('generateBtn');
+  btn.classList.add('spinning');
+  setTimeout(() => btn.classList.remove('spinning'), 500);
+
+  // Update card
+  document.getElementById('cardTag').textContent = pick.tag;
+  document.getElementById('cardIcon').style.animation = 'none';
+  void document.getElementById('cardIcon').offsetWidth;
+  document.getElementById('cardIcon').style.animation = '';
+  document.getElementById('cardIcon').textContent = pick.icon;
+  document.getElementById('cardTitle').textContent = pick.title;
+  document.getElementById('cardDesc').textContent = pick.desc;
+  document.getElementById('cardDuration').textContent = pick.duration;
+  document.getElementById('cardCost').textContent = pick.cost;
+  document.getElementById('cardMoment').textContent = pick.moment;
+  document.getElementById('cardTip').textContent = pick.tip;
+  document.getElementById('cardBand').style.background = pick.band;
+
+  // Save button state
+  const saveBtn = document.getElementById('saveBtn');
+  const alreadySaved = savedDates.some(s => s.title === pick.title);
+  saveBtn.textContent = alreadySaved ? '✓ Guardada' : '♡ Guardar cita';
+  saveBtn.className = alreadySaved ? 'btn-save saved' : 'btn-save';
+
+  // Show card
+  const card = document.getElementById('resultCard');
+  card.classList.remove('visible');
+  void card.offsetWidth;
+  setTimeout(() => card.classList.add('visible'), 50);
+
+  // Update progress bar
+  document.getElementById('counterBar').style.transform = `scaleX(${Math.min(generateCount / 10, 1)})`;
+
+  // Spawn hearts
+  spawnHearts();
+}
+
+function saveCurrent() {
+  if (!currentDate) return;
+  const saveBtn = document.getElementById('saveBtn');
+  const already = savedDates.findIndex(s => s.title === currentDate.title);
+
+  if (already !== -1) {
+    savedDates.splice(already, 1);
+    saveBtn.textContent = '♡ Guardar cita';
+    saveBtn.className = 'btn-save';
+    showToast('Cita eliminada de favoritas');
+  } else {
+    savedDates.push(currentDate);
+    saveBtn.textContent = '✓ Guardada';
+    saveBtn.className = 'btn-save saved';
+    showToast('💕 ¡Cita guardada!');
+    spawnHearts();
+  }
+
+  localStorage.setItem('savedDates', JSON.stringify(savedDates));
+  renderSaved();
+}
+
+function renderSaved() {
+  const section = document.getElementById('savedSection');
+  const grid = document.getElementById('savedGrid');
+  grid.innerHTML = '';
+
+  if (savedDates.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+
+  savedDates.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'saved-item';
+    el.innerHTML = `
+      <button class="saved-remove" onclick="removeSaved(${i})">×</button>
+      <span class="saved-item-icon">${d.icon}</span>
+      <div class="saved-item-cat">${d.tag}</div>
+      <div class="saved-item-title">${d.title}</div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+function removeSaved(idx) {
+  savedDates.splice(idx, 1);
+  localStorage.setItem('savedDates', JSON.stringify(savedDates));
+  renderSaved();
+  // Update save button if current shown
+  if (currentDate) {
+    const saveBtn = document.getElementById('saveBtn');
+    const alreadySaved = savedDates.some(s => s.title === currentDate.title);
+    saveBtn.textContent = alreadySaved ? '✓ Guardada' : '♡ Guardar cita';
+    saveBtn.className = alreadySaved ? 'btn-save saved' : 'btn-save';
+  }
+}
+
+function clearSaved() {
+  savedDates = [];
+  localStorage.setItem('savedDates', JSON.stringify(savedDates));
+  renderSaved();
+  if (currentDate) {
+    document.getElementById('saveBtn').textContent = '♡ Guardar cita';
+    document.getElementById('saveBtn').className = 'btn-save';
+  }
+}
+
+function copyToClipboard() {
+  if (!currentDate) return;
+  const text = `💕 Cita idea: ${currentDate.title}\n\n${currentDate.desc}\n\n⏱ ${currentDate.duration} | 💰 ${currentDate.cost} | 🕐 ${currentDate.moment}\n\n💡 ${currentDate.tip}`;
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Copiado al portapapeles'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function spawnHearts() {
+  const emojis = ['💕', '🌹', '✨', '💗', '🌸', '♡'];
+  const count = Math.floor(Math.random() * 4) + 3;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'float-heart';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = (20 + Math.random() * 60) + 'vw';
+      h.style.bottom = (15 + Math.random() * 20) + 'vh';
+      h.style.fontSize = (14 + Math.random() * 14) + 'px';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 2200);
+    }, i * 120);
+  }
+}
+
+// Controles de música
+let musicPlaying = true;
+
+function toggleMusic() {
+  const audio = document.getElementById('bgMusic');
+  const btn = document.getElementById('musicToggle');
+  
+  if (musicPlaying) {
+    audio.pause();
+    btn.textContent = '🔇';
+    musicPlaying = false;
+  } else {
+    audio.play();
+    btn.textContent = '🎵';
+    musicPlaying = true;
+  }
+}
+
+function changeVolume(value) {
+  const audio = document.getElementById('bgMusic');
+  audio.volume = value / 100;
+}
+
+// Inicializar volumen al cargar
+window.addEventListener('load', () => {
+  const audio = document.getElementById('bgMusic');
+  audio.volume = 0.3;
+  // Intentar reproducir automáticamente (algunos navegadores lo bloqueán)
+  audio.play().catch(() => {
+    // Si el navegador bloquea autoplay, mantener el botón en estado pausado
+    musicPlaying = false;
+    document.getElementById('musicToggle').textContent = '🔇';
+  });
+});
+
+// Init
+renderSaved();
+// Auto-generate on load
+setTimeout(generate, 600);
+</script>
+</body>
+</html>
